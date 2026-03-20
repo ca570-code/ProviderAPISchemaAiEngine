@@ -1,0 +1,28 @@
+{
+  "name": "@your-scope/provider-api-schema",
+  "version": "1.0.0",
+  "description": "Provider-agnostic API schema for adapter-based platforms.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src test --ext .ts",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "provider",
+    "schema",
+    "adapter",
+    "api",
+    "standard"
+  ],
+  "devDependencies": {
+    "@types/node": "^20.14.11",
+    "@typescript-eslint/eslint-plugin": "^8.10.0",
+    "@typescript-eslint/parser": "^8.10.0",
+    "eslint": "^9.10.0",
+    "typescript": "^5.4.0",
+    "vitest": "^2.1.1"
+  }
+}
