@@ -96,12 +96,12 @@ New optional fields may be added in minor versions.
 
 ## End-of-day completion checklist
 
-- [ ] Initialize repo: `git init`
-- [ ] Add files above
-- [ ] Run `npm init -y` then adjust `package.json` as shown
-- [ ] Install dev deps: `typescript`, `eslint`, `vitest` (optional)
-- [ ] Run `npm run build` -> verify `dist/`
-- [ ] Commit: `git commit -am "feat: initial ProviderAPISchema export"`
+- [x] Initialize repo: `git init`
+- [x] Add files above
+- [x] Run `npm init -y` then adjust `package.json` as shown
+- [x] Install dev deps: `typescript`, `eslint`, `vitest` (optional)
+- [x] Run `npm run build` -> verify `dist/`
+- [x] Commit: `git commit -am "feat: initial ProviderAPISchema export"`
 - [ ] Push to remote (GitHub, etc.)
 
 ## License
