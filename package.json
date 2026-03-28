@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "license": "MIT",
   "description": "Provider-agnostic API schema for adapter-based platforms.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ca570-code/ProviderAPISchemaAiEngine.git"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {

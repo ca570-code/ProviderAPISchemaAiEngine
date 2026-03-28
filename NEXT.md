@@ -2,28 +2,28 @@
 
 _Updated: 2026-03-28_
 
-**Current state:** v1.0.0 — build clean, 18 tests pass, lint clean, docs current, git clean.
+**Current state:** v1.0.0 — build clean, 18 tests pass, lint clean, docs current, remote configured.
 
 ---
 
 ## N1 — Publish readiness
 
-Publish readiness is complete except for the repository URL field, which depends on remote creation.
+Publish readiness is complete.
 
 - [x] **N1a** Add `"files": ["dist", "README.md", "API_REFERENCE.md"]` — excludes `src/`, `test/`, `.github/` from the tarball
 - [x] **N1b** Add `"exports"` map for ESM/CJS dual output or confirm CJS-only is acceptable
 - [x] **N1c** Decide scope: publish as `provider-api-schema` (public) or `@your-org/provider-api-schema` (scoped)
-- [ ] **N1d** Add `"repository"` field pointing to the remote
+- [x] **N1d** Add `"repository"` field pointing to the remote
 
 ---
 
 ## N2 — Remote + push
 
-No git remote is configured.
+Git remote is configured and pushed.
 
-- [ ] **N2a** Create remote repo (GitHub or other)
-- [ ] **N2b** `git remote add origin <url>`
-- [ ] **N2c** `git push -u origin master`
+- [x] **N2a** Create remote repo (GitHub or other)
+- [x] **N2b** `git remote add origin <url>`
+- [x] **N2c** `git push -u origin master`
 
 ---
 
@@ -54,4 +54,4 @@ Consumer integration example is complete.
 
 ---
 
-**Remaining execution order:** N2 (then N1d)
+**Status:** All tracked next steps are complete.
