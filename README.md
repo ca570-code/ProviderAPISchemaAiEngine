@@ -20,15 +20,15 @@ and share API surface descriptions for provider integrations.
 ## Installation
 
 ```bash
-npm install @your-scope/provider-api-schema
+npm install provider-api-schema
 # or
-yarn add @your-scope/provider-api-schema
+yarn add provider-api-schema
 ```
 
 ## Usage
 
 ```typescript
-import { ProviderAPISchema, validateSchema } from "@your-scope/provider-api-schema";
+import { ProviderAPISchema, validateSchema, normalizeInput, normalizeOutput } from "provider-api-schema";
 
 const schema: ProviderAPISchema = {
   provider_id: "example-provider",
@@ -65,6 +65,20 @@ const errors = validateSchema(schema);
 if (errors.length > 0) {
   console.error("Schema validation failed:", errors);
 }
+
+// Normalize a raw platform payload before sending to a provider
+const providerPayload = normalizeInput(
+  { prompt: "Hello", temperature: 0.7 },
+  schema.normalization_contract
+);
+// { input: "Hello", temperature: 0.7 }
+
+// Normalize a raw provider response back to platform fields
+const platformResponse = normalizeOutput(
+  { output: "Hi there" },
+  schema.normalization_contract
+);
+// { completion: "Hi there" }
 ```
 
 Legacy `ProviderAPISchemaDefinition` is still supported by `validateSchema` for backward compatibility.
@@ -80,8 +94,12 @@ npm run build   # Compiles TypeScript to dist/
 
 ```
 src/
-  ProviderAPISchema.ts  # Core types and validation
+  ProviderAPISchema.ts  # Types, validation, normalizers
   index.ts              # Public exports
+test/
+  ProviderAPISchema.test.ts  # 18 tests across both contract shapes
+.github/
+  workflows/ci.yml      # CI: lint → build → test
 ```
 
 See [API_REFERENCE.md](./API_REFERENCE.md) for full type and function documentation.
@@ -94,15 +112,16 @@ Breaking changes only in major versions.
 
 New optional fields may be added in minor versions.
 
-## End-of-day completion checklist
+## Development commands
 
-- [x] Initialize repo: `git init`
-- [x] Add files above
-- [x] Run `npm init -y` then adjust `package.json` as shown
-- [x] Install dev deps: `typescript`, `eslint`, `vitest` (optional)
-- [x] Run `npm run build` -> verify `dist/`
-- [x] Commit: `git commit -am "feat: initial ProviderAPISchema export"`
-- [ ] Push to remote (GitHub, etc.)
+```bash
+npm run build   # Compile TypeScript → dist/
+npm run lint    # ESLint (also runs as pre-commit hook)
+npm test        # Vitest — 18 tests
+```
+
+All three run automatically on every `git commit` via the pre-commit hook.
+CI runs the same sequence on every push via `.github/workflows/ci.yml`.
 
 ## License
 

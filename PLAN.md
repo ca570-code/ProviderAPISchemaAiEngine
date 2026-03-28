@@ -2,7 +2,7 @@
 
 _Generated: 2026-03-28_
 
-**Current baseline:** build clean, 2 tests pass, git clean.
+**Current baseline:** build clean, 18 tests pass, lint clean, git clean.
 
 ---
 
@@ -10,9 +10,9 @@ _Generated: 2026-03-28_
 
 The schema has two contract shapes but tests only exercise the `ProviderAPISchema` path.
 
-- [ ] **1a** Test `ProviderAPISchemaDefinition` (legacy) — valid case + missing fields
-- [ ] **1b** Test partial/missing sub-object fields (e.g. missing `capabilities`, `constraints`)
-- [ ] **1c** Test all error messages for specificity (not just `length > 0`)
+- [x] **1a** Test `ProviderAPISchemaDefinition` (legacy) — valid case + missing fields
+- [x] **1b** Test partial/missing sub-object fields (e.g. missing `capabilities`, `constraints`)
+- [x] **1c** Test all error messages for specificity (not just `length > 0`)
 
 ---
 
@@ -20,9 +20,9 @@ The schema has two contract shapes but tests only exercise the `ProviderAPISchem
 
 Types exist; useful behaviors don't yet.
 
-- [ ] **2a** `normalizeInput(raw, contract)` — applies `input_mapping` to a raw payload
-- [ ] **2b** `normalizeOutput(raw, contract)` — applies `output_mapping` to a provider response
-- [ ] **2c** Tests for both normalizers
+- [x] **2a** `normalizeInput(raw, contract)` — applies `input_mapping` to a raw payload
+- [x] **2b** `normalizeOutput(raw, contract)` — applies `output_mapping` to a provider response
+- [x] **2c** Tests for both normalizers
 
 ---
 
@@ -30,9 +30,9 @@ Types exist; useful behaviors don't yet.
 
 Placeholder `@your-scope` blocks publishability.
 
-- [ ] **3a** Decide and set `name` in `package.json`
-- [ ] **3b** Add `license` back (needed for npm publish)
-- [ ] **3c** Confirm or update `version` bump strategy (currently `1.0.0`)
+- [x] **3a** Decide and set `name` in `package.json`
+- [x] **3b** Add `license` back (needed for npm publish)
+- [x] **3c** Confirm or update `version` bump strategy (currently `1.0.0`)
 
 ---
 
@@ -40,8 +40,8 @@ Placeholder `@your-scope` blocks publishability.
 
 `npm run lint` is wired but never checked in CI or pre-commit.
 
-- [ ] **4a** Run lint clean pass; fix any violations
-- [ ] **4b** Add `lint` to CI or pre-commit hook
+- [x] **4a** Run lint clean pass; fix any violations
+- [x] **4b** Add `lint` to CI or pre-commit hook
 
 ---
 
@@ -49,7 +49,7 @@ Placeholder `@your-scope` blocks publishability.
 
 `Archive_Operator_init_v1_0_0.md` exists but operator has never been executed for this project.
 
-- [ ] **5a** Create a `Fresh_Baseline` archive snapshot of current clean state
+- [x] **5a** Create a `Fresh_Baseline` archive snapshot of current clean state
 
 ---
 

@@ -6,32 +6,142 @@ Top-level contract every provider adapter must implement.
 
 ### Fields
 
-- `provider_id: string`
-- `provider_name: string`
-- `api_version: string`
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `provider_id` | `string` | yes | Unique, stable identifier for the provider |
+| `provider_name` | `string` | yes | Human-readable display name |
+| `api_version` | `string` | yes | Provider API version string |
+| `capabilities` | `ProviderCapabilities` | yes | Input/output formats, streaming, payload limits |
+| `authentication` | `ProviderAuthentication` | yes | Auth type and required credential fields |
+| `endpoints` | `ProviderEndpoints` | yes | Inference and healthcheck URLs |
+| `normalization_contract` | `ProviderNormalizationContract` | yes | Field mapping and refusal behavior |
+| `constraints` | `ProviderConstraints` | yes | Rate limits, concurrency, region restrictions |
 
-- `capabilities: ProviderCapabilities`
-- `authentication: ProviderAuthentication`
-- `endpoints: ProviderEndpoints`
-- `normalization_contract: ProviderNormalizationContract`
-- `constraints: ProviderConstraints`
-
-See inline TypeScript docs in `src/ProviderAPISchema.ts` for full detail.
+---
 
 ## Supporting Types
 
-- `ProviderCapabilities`
-- `ProviderAuthentication`
-- `AuthType`
-- `ProviderEndpoints`
-- `ProviderNormalizationContract`
-- `ProviderConstraints`
+### `ProviderCapabilities`
 
-## `validateSchema(schema)`
+| Field | Type | Description |
+|---|---|---|
+| `input_formats` | `string[]` | e.g. `["json", "text"]` |
+| `output_formats` | `string[]` | e.g. `["json"]` |
+| `max_payload_size_mb` | `number` | Maximum accepted payload size |
+| `supports_streaming` | `boolean` | Whether the provider supports streaming responses |
+| `latency_profile_ms` | `number` | Typical response latency |
 
-Validates both supported contract shapes:
+### `ProviderAuthentication`
 
-- `ProviderAPISchema`
-- `ProviderAPISchemaDefinition` (legacy)
+| Field | Type | Description |
+|---|---|---|
+| `type` | `AuthType` | `"api_key"` \| `"oauth2"` \| `"custom"` |
+| `required_fields` | `string[]` | Credential field names required at call time |
 
-Returns `string[]` where an empty array means valid schema.
+### `ProviderEndpoints`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `inference` | `string` | yes | Full URL for inference requests |
+| `healthcheck` | `string` | yes | Full URL for health checks |
+| `metadata` | `string` | no | Optional metadata/introspection URL |
+
+### `ProviderNormalizationContract`
+
+| Field | Type | Description |
+|---|---|---|
+| `input_mapping` | `Record<string, string>` | Maps platform field names → provider field names |
+| `output_mapping` | `Record<string, string>` | Maps provider field names → platform field names |
+| `refusal_behavior` | `string` | How the provider signals a refusal, e.g. `"http_4xx_json_body"` |
+| `safety_alignment` | `string` | Freeform description of provider safety policy |
+
+### `ProviderConstraints`
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `rate_limits_per_min` | `number` | yes | Max requests per minute |
+| `concurrency_limit` | `number` | yes | Max concurrent in-flight requests |
+| `region_restrictions` | `string[]` | no | Regions where the provider is available |
+
+### `ProviderAPISchemaDefinition` (legacy)
+
+Simpler endpoint-list contract retained for backward compatibility.
+
+| Field | Type | Required |
+|---|---|---|
+| `name` | `string` | yes |
+| `version` | `string` | yes |
+| `baseUrl` | `string` | yes |
+| `description` | `string` | no |
+| `endpoints` | `EndpointSchema[]` | yes (≥ 1) |
+
+---
+
+## Functions
+
+### `validateSchema(schema)`
+
+Validates both supported contract shapes.
+
+```typescript
+validateSchema(schema: ProviderAPISchemaDefinition | ProviderAPISchema): string[]
+```
+
+Returns `string[]`. Empty array means valid. Each entry is a human-readable error message with the exact field path that failed.
+
+**Checked fields — `ProviderAPISchema`:**
+- `provider_id`, `provider_name`, `api_version` (non-empty)
+- `capabilities`, `normalization_contract`, `constraints` (present)
+- `endpoints.inference`, `endpoints.healthcheck` (non-empty)
+- `authentication.type` (non-empty)
+
+**Checked fields — `ProviderAPISchemaDefinition`:**
+- `name`, `version`, `baseUrl` (non-empty)
+- `endpoints` (array, ≥ 1 element)
+- each endpoint: `path` and `method` (non-empty)
+
+---
+
+### `normalizeInput(raw, contract)`
+
+Remaps a raw platform payload to provider field names using `contract.input_mapping`.
+Keys absent from the mapping are passed through unchanged.
+
+```typescript
+normalizeInput(
+  raw: Record<string, unknown>,
+  contract: ProviderNormalizationContract
+): Record<string, unknown>
+```
+
+**Example:**
+```typescript
+normalizeInput(
+  { prompt: "Hello", temperature: 0.7 },
+  { input_mapping: { prompt: "input" }, ... }
+);
+// → { input: "Hello", temperature: 0.7 }
+```
+
+---
+
+### `normalizeOutput(raw, contract)`
+
+Remaps a raw provider response back to platform field names using `contract.output_mapping`.
+Keys absent from the mapping are passed through unchanged.
+
+```typescript
+normalizeOutput(
+  raw: Record<string, unknown>,
+  contract: ProviderNormalizationContract
+): Record<string, unknown>
+```
+
+**Example:**
+```typescript
+normalizeOutput(
+  { output: "Hi there", tokens: 42 },
+  { output_mapping: { output: "completion", tokens: "usage_tokens" }, ... }
+);
+// → { completion: "Hi there", usage_tokens: 42 }
+```
