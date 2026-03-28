@@ -77,6 +77,7 @@ export interface ProviderAPISchema {
   endpoints: ProviderEndpoints;
   normalization_contract: ProviderNormalizationContract;
   constraints: ProviderConstraints;
+  schema_version?: string; // optional: semver of the schema contract itself, e.g. "1.0.0"
 }
 
 /**

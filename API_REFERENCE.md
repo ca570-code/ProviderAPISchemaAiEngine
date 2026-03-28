@@ -145,3 +145,49 @@ normalizeOutput(
 );
 // → { completion: "Hi there", usage_tokens: 42 }
 ```
+
+---
+
+## Schema Evolution Policy
+
+### `schema_version` field
+
+`ProviderAPISchema` carries an optional `schema_version?: string` field (semver).
+Set it when you need runtime discrimination between contract revisions.
+
+### Frozen fields (required on `ProviderAPISchema`)
+
+The following fields are frozen — they cannot be renamed or removed without a **major version bump**
+of this package:
+
+| Field | Frozen since |
+|---|---|
+| `provider_id` | 1.0.0 |
+| `provider_name` | 1.0.0 |
+| `api_version` | 1.0.0 |
+| `capabilities` | 1.0.0 |
+| `authentication` | 1.0.0 |
+| `endpoints` | 1.0.0 |
+| `normalization_contract` | 1.0.0 |
+| `constraints` | 1.0.0 |
+
+### Extensible fields (optional on `ProviderAPISchema`)
+
+Optional fields may be added in **minor version bumps**. Consumers must treat unknown optional fields as no-ops.
+
+| Field | Added in | Notes |
+|---|---|---|
+| `schema_version` | 1.0.0 | Omit if unused — defaults to package version |
+| `metadata` _(on `ProviderEndpoints`)_ | 1.0.0 | Optional metadata URL |
+| `region_restrictions` _(on `ProviderConstraints`)_ | 1.0.0 | Optional allow-list |
+| `description` _(on `ProviderAPISchemaDefinition`)_ | 1.0.0 | Legacy — optional |
+
+### Versioning rules
+
+| Change | Version bump |
+|---|---|
+| New **optional** field on any existing type | Minor |
+| New **required** field on any existing type | **Major** |
+| Rename or remove any field | **Major** |
+| New exported type or function | Minor |
+| Signature change on an existing function | **Major** |
