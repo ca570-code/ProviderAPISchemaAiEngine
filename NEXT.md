@@ -8,7 +8,7 @@ _Updated: 2026-03-28_
 
 ## N1 — Publish readiness
 
-`package.json` is missing fields required for a clean npm publish.
+Publish readiness is complete except for the repository URL field, which depends on remote creation.
 
 - [x] **N1a** Add `"files": ["dist", "README.md", "API_REFERENCE.md"]` — excludes `src/`, `test/`, `.github/` from the tarball
 - [x] **N1b** Add `"exports"` map for ESM/CJS dual output or confirm CJS-only is acceptable
@@ -29,7 +29,7 @@ No git remote is configured.
 
 ## N3 — Changelog
 
-No changelog exists for v1.0.0.
+Changelog is complete for v1.0.0.
 
 - [x] **N3a** Add `CHANGELOG.md` with the v1.0.0 entry documenting what shipped
 
@@ -37,7 +37,7 @@ No changelog exists for v1.0.0.
 
 ## N4 — Schema evolution contract
 
-The schema is stable at v1.0.0 but has no formal extension policy.
+Schema evolution policy is documented and active in API docs.
 
 - [x] **N4a** Document which fields are frozen vs. extensible in `API_REFERENCE.md`
 - [x] **N4b** Define the rule for adding new optional fields (minor bump) vs. changing required fields (major bump)
@@ -47,11 +47,11 @@ The schema is stable at v1.0.0 but has no formal extension policy.
 
 ## N5 — Consumer integration example
 
-No end-to-end adapter example exists showing a real provider wired up.
+Consumer integration example is complete.
 
 - [x] **N5a** Add `examples/openai-adapter.ts` — a minimal `ProviderAPISchema` instance + normalizer usage for OpenAI
 - [x] **N5b** Confirm examples are excluded from the dist tarball via `"files"` (covered by N1a)
 
 ---
 
-**Recommended execution order:** N1 → N2 → N3 → N4 → N5
+**Remaining execution order:** N2 (then N1d)

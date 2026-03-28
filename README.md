@@ -34,6 +34,7 @@ const schema: ProviderAPISchema = {
   provider_id: "example-provider",
   provider_name: "Example Provider",
   api_version: "2026-03-19",
+  schema_version: "1.0.0",
   capabilities: {
     input_formats: ["json", "text"],
     output_formats: ["json"],
@@ -96,6 +97,8 @@ npm run build   # Compiles TypeScript to dist/
 src/
   ProviderAPISchema.ts  # Types, validation, normalizers
   index.ts              # Public exports
+examples/
+  openai-adapter.ts     # End-to-end schema + normalization example
 test/
   ProviderAPISchema.test.ts  # 18 tests across both contract shapes
 .github/
@@ -103,6 +106,7 @@ test/
 ```
 
 See [API_REFERENCE.md](./API_REFERENCE.md) for full type and function documentation.
+See [CHANGELOG.md](./CHANGELOG.md) for release history.
 
 ## Versioning
 

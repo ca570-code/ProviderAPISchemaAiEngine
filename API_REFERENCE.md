@@ -11,6 +11,7 @@ Top-level contract every provider adapter must implement.
 | `provider_id` | `string` | yes | Unique, stable identifier for the provider |
 | `provider_name` | `string` | yes | Human-readable display name |
 | `api_version` | `string` | yes | Provider API version string |
+| `schema_version` | `string` | no | Optional semver string for runtime contract discrimination |
 | `capabilities` | `ProviderCapabilities` | yes | Input/output formats, streaming, payload limits |
 | `authentication` | `ProviderAuthentication` | yes | Auth type and required credential fields |
 | `endpoints` | `ProviderEndpoints` | yes | Inference and healthcheck URLs |
