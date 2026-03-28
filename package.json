@@ -1,6 +1,7 @@
 {
-  "name": "@your-scope/provider-api-schema",
+  "name": "provider-api-schema",
   "version": "1.0.0",
+  "license": "MIT",
   "description": "Provider-agnostic API schema for adapter-based platforms.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

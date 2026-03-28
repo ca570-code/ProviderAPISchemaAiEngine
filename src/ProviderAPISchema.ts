@@ -79,6 +79,38 @@ export interface ProviderAPISchema {
   constraints: ProviderConstraints;
 }
 
+/**
+ * Applies input_mapping to remap platform field names to provider field names.
+ * Keys not present in the mapping are passed through unchanged.
+ */
+export function normalizeInput(
+  raw: Record<string, unknown>,
+  contract: ProviderNormalizationContract
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const mapped = contract.input_mapping[key];
+    result[mapped !== undefined ? mapped : key] = value;
+  }
+  return result;
+}
+
+/**
+ * Applies output_mapping to remap provider field names back to platform field names.
+ * Keys not present in the mapping are passed through unchanged.
+ */
+export function normalizeOutput(
+  raw: Record<string, unknown>,
+  contract: ProviderNormalizationContract
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const mapped = contract.output_mapping[key];
+    result[mapped !== undefined ? mapped : key] = value;
+  }
+  return result;
+}
+
 /** Validates that a schema object satisfies minimum required fields. */
 export function validateSchema(schema: ProviderAPISchemaDefinition | ProviderAPISchema): string[] {
   const errors: string[] = [];
@@ -87,6 +119,10 @@ export function validateSchema(schema: ProviderAPISchemaDefinition | ProviderAPI
     if (!schema.provider_id) errors.push("Schema must have a provider_id.");
     if (!schema.provider_name) errors.push("Schema must have a provider_name.");
     if (!schema.api_version) errors.push("Schema must have an api_version.");
+
+    if (!schema.capabilities) errors.push("Schema must define capabilities.");
+    if (!schema.normalization_contract) errors.push("Schema must define a normalization_contract.");
+    if (!schema.constraints) errors.push("Schema must define constraints.");
 
     if (!schema.endpoints?.inference) errors.push("Schema endpoints must include inference.");
     if (!schema.endpoints?.healthcheck) errors.push("Schema endpoints must include healthcheck.");
