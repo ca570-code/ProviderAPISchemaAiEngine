@@ -207,3 +207,95 @@ describe("normalizeOutput", () => {
     expect(normalizeOutput({}, contract)).toEqual({});
   });
 });
+
+describe("validateSchema — malformed runtime input", () => {
+  it("returns deterministic, non-throwing errors for malformed shapes", () => {
+    expect(() => validateSchema(null as unknown as ProviderAPISchema)).not.toThrow();
+    expect(validateSchema(null as unknown as ProviderAPISchema)).toEqual(["Schema must be an object."]);
+    expect(validateSchema([] as unknown as ProviderAPISchemaDefinition)).toEqual(["Schema must be an object."]);
+  });
+
+  it("rejects malformed modern schemas and dangerous mapping targets", () => {
+    const errors = validateSchema({
+      provider_id: "example-provider",
+      provider_name: "Example Provider",
+      api_version: "2026-03-19",
+      capabilities: {
+        input_formats: "json" as unknown as string[],
+        output_formats: ["json"],
+        max_payload_size_mb: -1,
+        supports_streaming: "yes" as unknown as boolean,
+        latency_profile_ms: -5,
+      },
+      authentication: {
+        type: "bogus" as "api_key",
+        required_fields: ["api_key"],
+      },
+      endpoints: null as unknown as { inference: string; healthcheck: string },
+      normalization_contract: {
+        input_mapping: { prompt: "__proto__" },
+        output_mapping: { output: "completion", completion: "completion" },
+        refusal_behavior: "",
+        safety_alignment: "default",
+      },
+      constraints: {
+        rate_limits_per_min: -2,
+        concurrency_limit: -1,
+      },
+    } as unknown as ProviderAPISchema);
+
+    expect(errors).toContain("capabilities.input_formats must be an array of non-empty strings.");
+    expect(errors).toContain("capabilities.max_payload_size_mb must be a positive number.");
+    expect(errors).toContain("capabilities.supports_streaming must be a boolean.");
+    expect(errors).toContain("Schema must define authentication.type.");
+    expect(errors).toContain("Schema endpoints must be an object.");
+    expect(errors).toContain("normalization_contract.input_mapping.prompt maps to a dangerous property name (__proto__).");
+    expect(errors).toContain("normalization_contract.output_mapping contains duplicate target 'completion'.");
+  });
+});
+
+describe("validateSchema — legacy field validation", () => {
+  it("recursively validates requestBody and responseBody field structures", () => {
+    const errors = validateSchema({
+      name: "Legacy Provider",
+      version: "1.0",
+      baseUrl: "https://legacy.example.com",
+      endpoints: [{
+        path: "/infer",
+        method: "POST",
+        requestBody: {
+          payload: {
+            type: "object",
+            properties: {
+              nested: {
+                type: "array",
+                items: "invalid" as unknown as { type: "string" },
+              },
+            },
+          },
+        },
+      }],
+    } satisfies ProviderAPISchemaDefinition);
+
+    expect(errors).toContain("Field 'Endpoint '/infer'.requestBody.payload.properties.nested.items' must be defined for array fields.");
+  });
+});
+
+describe("normalizeInput / normalizeOutput collision behavior", () => {
+  it("gives mapped keys precedence over pass-through keys and ignores dangerous targets", () => {
+    const inputContract: ProviderNormalizationContract = {
+      input_mapping: { prompt: "input" },
+      output_mapping: { output: "completion" },
+      refusal_behavior: "http_4xx_json_body",
+      safety_alignment: "default",
+    };
+
+    expect(normalizeInput({ prompt: "hello", input: "fallback", __proto__: "bad" }, inputContract)).toEqual({
+      input: "hello",
+    });
+
+    expect(normalizeOutput({ output: "world", completion: "fallback", __proto__: "bad" }, inputContract)).toEqual({
+      completion: "world",
+    });
+  });
+});

@@ -13,10 +13,13 @@ TypeScript library (`provider-api-schema`) that provides typed schema definition
 ```bash
 npm install        # install dev dependencies (typescript)
 npm run build      # tsc → outputs to dist/
-npm test           # placeholder until tests are added
+npm run lint       # ESLint for src/test
+npm test           # Vitest suite
 ```
 
 Output lands in `dist/` (gitignore that folder). Do not commit compiled output.
+
+The local pre-commit hook is a developer-local convenience when working in a clone, but it is not repository-tracked and is not portable to fresh clones.
 
 ## Conventions
 - Keep files and folders ASCII unless there is a clear reason to use Unicode.

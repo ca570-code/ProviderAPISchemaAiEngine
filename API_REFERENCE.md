@@ -82,24 +82,30 @@ Simpler endpoint-list contract retained for backward compatibility.
 
 ### `validateSchema(schema)`
 
-Validates both supported contract shapes.
+Validates both supported contract shapes without throwing on malformed runtime input.
 
 ```typescript
 validateSchema(schema: ProviderAPISchemaDefinition | ProviderAPISchema): string[]
 ```
 
-Returns `string[]`. Empty array means valid. Each entry is a human-readable error message with the exact field path that failed.
+Returns `string[]`. Empty array means valid. Each entry is a deterministic, human-readable error message that identifies the failing field or nested structure.
 
 **Checked fields — `ProviderAPISchema`:**
-- `provider_id`, `provider_name`, `api_version` (non-empty)
-- `capabilities`, `normalization_contract`, `constraints` (present)
-- `endpoints.inference`, `endpoints.healthcheck` (non-empty)
-- `authentication.type` (non-empty)
+- `provider_id`, `provider_name`, `api_version` (non-empty strings)
+- `capabilities` (required object with typed arrays, numeric bounds, boolean flag, and latency checks)
+- `authentication.type` (must be one of `"api_key"`, `"oauth2"`, `"custom"`)
+- `authentication.required_fields` (array of non-empty strings)
+- `endpoints.inference`, `endpoints.healthcheck` (valid non-empty URL strings)
+- `normalization_contract` (mapping validation, non-empty refusal/safety fields, dangerous-key guardrails)
+- `constraints` (numeric bounds and optional region restrictions)
 
 **Checked fields — `ProviderAPISchemaDefinition`:**
-- `name`, `version`, `baseUrl` (non-empty)
+- `name`, `version`, `baseUrl` (non-empty strings)
 - `endpoints` (array, ≥ 1 element)
-- each endpoint: `path` and `method` (non-empty)
+- each endpoint: `path`, `method`, and supported HTTP method values
+- recursive validation for `requestBody` / `responseBody` field trees, including nested `object` and `array` definitions
+
+The legacy recursive `FieldSchema` rules are intentionally strict: object fields require `properties`, array fields require `items`, and invalid/null definitions produce deterministic errors instead of crashes.
 
 ---
 

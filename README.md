@@ -120,12 +120,14 @@ New optional fields may be added in minor versions.
 
 ```bash
 npm run build   # Compile TypeScript → dist/
-npm run lint    # ESLint (also runs as pre-commit hook)
-npm test        # Vitest — 18 tests
+npm run lint    # ESLint
+npm test        # Vitest
 ```
 
-All three run automatically on every `git commit` via the pre-commit hook.
+The project includes a local pre-commit hook when working in a checked-out clone, but that hook is not repository-tracked and is not portable to fresh clones.
 CI runs the same sequence on every push via `.github/workflows/ci.yml`.
+
+`validateSchema()` is intentionally non-throwing: malformed runtime input returns a deterministic list of validation errors instead of crashing.
 
 ## License
 
