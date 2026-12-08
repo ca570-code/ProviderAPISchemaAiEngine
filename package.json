@@ -1,7 +1,7 @@
 {
   "name": "provider-api-schema",
   "version": "1.0.0",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "description": "Provider-agnostic API schema for adapter-based platforms.",
   "repository": {
     "type": "git",

@@ -131,4 +131,4 @@ CI runs the same sequence on every push via `.github/workflows/ci.yml`.
 
 ## License
 
-MIT
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only). See LICENSE. Commercial licenses that waive the AGPL obligations are available — contact ca570-code on GitHub.
